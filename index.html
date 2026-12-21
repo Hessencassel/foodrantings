@@ -622,6 +622,10 @@
       color: var(--red);
       flex-shrink: 0;
     }
+    .verdict-strip-score.meh { color: var(--mustard); }
+    .verdict-strip-score.great { color: var(--green); }
+    .home-link { color: inherit; text-decoration: none; }
+    .home-link:hover .card-title, .home-link:hover .mini-name, .home-link:hover .verdict-strip-name { text-decoration: underline; }
     @media (max-width: 900px) {
       .verdict-strip { padding: 36px 20px; }
     }
@@ -1428,8 +1432,8 @@
 
   <!-- Ticker -->
   <div class="ticker">
-    <div class="ticker-inner">
-      LATEST RANT: That new burger spot on Coliseum — overpriced, underseasoned, overhyped &nbsp;★&nbsp; BREAKING: Local pizza chain still using 1987 recipe. We checked. &nbsp;★&nbsp; VERDICT: The best taco truck in Fort Wayne costs $3. The worst restaurant costs $35. Do the math. &nbsp;★&nbsp; WARNING: Do not order the "Chef's Special" unless you enjoy disappointment &nbsp;★&nbsp; LATEST RANT: That new burger spot on Coliseum — overpriced, underseasoned, overhyped &nbsp;★&nbsp; BREAKING: Local pizza chain still using 1987 recipe. We checked. &nbsp;★&nbsp; VERDICT: The best taco truck in Fort Wayne costs $3. The worst restaurant costs $35. Do the math. &nbsp;★&nbsp; WARNING: Do not order the "Chef's Special" unless you enjoy disappointment &nbsp;★&nbsp;
+    <div class="ticker-inner" style="animation-duration: 140s">
+      <!-- HOME:ticker -->LATEST RANT: McAlister's Deli (Lima Rd) — Clean place, fast food out of the kitchen, and a bill that actually makes sense when you… &nbsp;★&nbsp; MUST VISIT: Mo's Tacos — This place does not miss. &nbsp;★&nbsp; MUST VISIT: La Margarita — One of my favorite places to eat in Fort Wayne and it has been that way for a long time. &nbsp;★&nbsp; MUST VISIT: Black Dog Pub — Good variety of drinks with beer leading the charge, but there are some surprise deals on… &nbsp;★&nbsp; MUST VISIT: IHOP — There is a stellar crew working at the Jefferson location. &nbsp;★&nbsp; SKIP IT: Crust Brewing — Walking in I was hit with a wall of noise and chaos with no real theme — just a jumble of… &nbsp;★&nbsp; SKIP IT: Raising Cane's Chicken Fingers — Not sure what all the hype is for this place. &nbsp;★&nbsp; MUST VISIT: Clara's Pizza King — My favorite pizza in Fort Wayne and it has been for as long as I can remember. &nbsp;★&nbsp; SKIP IT: Birrieria La Cabaña — The food was bland. &nbsp;★&nbsp; MUST VISIT: Black Canyon Restaurant — The 10oz filet was cooked perfectly. &nbsp;★&nbsp; MUST VISIT: The Tower Bar &amp; Grill — I come for the wings, every time. &nbsp;★&nbsp; VERDICT: Red Robin Gourmet Burgers and Brews — The food came out cold, so they remade it — no argument, no attitude, just fixed it. &nbsp;★&nbsp; WARNING: McDonald's — All the buns were hard and stale. &nbsp;★&nbsp; MUST VISIT: J K O'Donnell's — One of my favorite places in Fort Wayne, downtown edition. &nbsp;★&nbsp; SKIP IT: Big Apple Pizza — Updated review because this place used to be a must-visit and it is not that anymore. &nbsp;★&nbsp; MUST VISIT: Chick-fil-A (Apple Glen) — Same standard as the Coliseum location. &nbsp;★&nbsp; LATEST RANT: McAlister's Deli (Lima Rd) — Clean place, fast food out of the kitchen, and a bill that actually makes sense when you… &nbsp;★&nbsp; MUST VISIT: Mo's Tacos — This place does not miss. &nbsp;★&nbsp; MUST VISIT: La Margarita — One of my favorite places to eat in Fort Wayne and it has been that way for a long time. &nbsp;★&nbsp; MUST VISIT: Black Dog Pub — Good variety of drinks with beer leading the charge, but there are some surprise deals on… &nbsp;★&nbsp; MUST VISIT: IHOP — There is a stellar crew working at the Jefferson location. &nbsp;★&nbsp; SKIP IT: Crust Brewing — Walking in I was hit with a wall of noise and chaos with no real theme — just a jumble of… &nbsp;★&nbsp; SKIP IT: Raising Cane's Chicken Fingers — Not sure what all the hype is for this place. &nbsp;★&nbsp; MUST VISIT: Clara's Pizza King — My favorite pizza in Fort Wayne and it has been for as long as I can remember. &nbsp;★&nbsp; SKIP IT: Birrieria La Cabaña — The food was bland. &nbsp;★&nbsp; MUST VISIT: Black Canyon Restaurant — The 10oz filet was cooked perfectly. &nbsp;★&nbsp; MUST VISIT: The Tower Bar &amp; Grill — I come for the wings, every time. &nbsp;★&nbsp; VERDICT: Red Robin Gourmet Burgers and Brews — The food came out cold, so they remade it — no argument, no attitude, just fixed it. &nbsp;★&nbsp; WARNING: McDonald's — All the buns were hard and stale. &nbsp;★&nbsp; MUST VISIT: J K O'Donnell's — One of my favorite places in Fort Wayne, downtown edition. &nbsp;★&nbsp; SKIP IT: Big Apple Pizza — Updated review because this place used to be a must-visit and it is not that anymore. &nbsp;★&nbsp; MUST VISIT: Chick-fil-A (Apple Glen) — Same standard as the Coliseum location. &nbsp;★&nbsp; <!-- /HOME:ticker -->
     </div>
   </div>
 
@@ -1437,12 +1441,12 @@
   <div class="stats-strip">
     <div class="stats-strip-inner">
       <div class="stats-item">
-        <span class="stats-num" id="stat-restaurants-rated">24</span>
+        <span class="stats-num" id="stat-restaurants-rated"><!-- HOME:rated -->55<!-- /HOME:rated --></span>
         <span class="stats-label">Restaurants Rated</span>
       </div>
       <div class="stats-sep">/</div>
       <div class="stats-item">
-        <span class="stats-num" id="stat-condemned">3</span>
+        <span class="stats-num" id="stat-condemned"><!-- HOME:condemned -->3<!-- /HOME:condemned --></span>
         <span class="stats-label">Condemned</span>
       </div>
       <div class="stats-sep">/</div>
@@ -1501,81 +1505,87 @@
         <button onclick="closeSearch()" style="background:none; border:none; color:var(--white); font-size:1.4rem; cursor:pointer; padding:8px;">&#10005;</button>
       </div>
       <div id="search-results" style="display:flex; flex-direction:column; gap:10px; max-height:70vh; overflow-y:auto;"></div>
-      <div id="search-empty" style="display:none; font-family:'DM Mono',monospace; font-size:0.8rem; color:var(--mid); letter-spacing:0.1em; margin-top:20px;">NO RESULTS FOUND</div>
+      <div id="search-empty" hidden style="display:none; font-family:'DM Mono',monospace; font-size:0.8rem; color:var(--mid); letter-spacing:0.1em; margin-top:20px;">NO RESULTS FOUND</div>
     </div>
   </div>
 
   <!-- Hero / Lead Story -->
   <div class="hero">
     <div class="hero-main">
+      <!-- Sections marked HOME:* are regenerated from reviews-data.js by generate-reviews.js on every build. Edit the generator, not this markup. -->
+      <!-- HOME:hero -->
       <div class="story-label label-hot"><div class="label-dot"></div>This Week's Main Rant</div>
       <div class="hero-image">
-        <img src="https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=900&q=80" alt="Mexican food" />
+        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80" alt="Restaurant dining room" />
       </div>
-      <div class="hero-image-caption">Fort Wayne finally has a Mexican restaurant that knows what it is doing.</div>
+      <div class="hero-image-caption">Clean place, fast food out of the kitchen, and a bill that actually makes sense when you look at what lands in front of you.</div>
       <br>
       <div class="rating-badge">
         <div class="rating-score great">8</div>
         <div>
           <div class="rating-stars">★★★★☆</div>
-          <div class="rating-label">Out of 10 · Mexican · Fort Wayne</div>
+          <div class="rating-label">Out of 10 · Deli · Lima Rd</div>
         </div>
       </div>
-      <h1 class="hero-headline">Mercado Raised the Bar So High<br><em>Everything Else Has To Answer For Itself.</em></h1>
+      <h1 class="hero-headline">McAlister's Deli (Lima Rd)<br><em>Must Visit.</em></h1>
       <div class="hero-meta">
         <span class="author">By The Rant Desk</span>
         <span class="sep">|</span>
-        <span>May 2022</span>
+        <span>Dec 2026</span>
         <span class="sep">|</span>
-        <span>Fort Wayne, IN</span>
+        <span>Lima Rd, Fort Wayne</span>
       </div>
-      <p class="hero-deck">We thought we had found the ceiling with Tequila out southwest. Then Mercado showed up and the ceiling moved. The flavor here is sharper, more intentional, and more complex than anything else Fort Wayne's Mexican food scene has produced. You are going to pay more. You are also going to eat food that tastes like someone in the kitchen actually cared about the outcome. That is rarer than it should be in this city.</p>
-      <a href="#community-rants-header" class="read-more">Read all rants →</a>
+      <p class="hero-deck">Clean place, fast food out of the kitchen, and a bill that actually makes sense when you look at what lands in front of you. I had the Rachel and the French dip, and the thing that jumped out on both, the thing I keep coming back to, is the meat. They do not skimp. The Rachel is basically a turkey Reuben and it is stacked, not that sad deli-counter layer of three slices pretending to be a sandwich. Same story on the French dip. These are built like they want you to leave…</p>
+      <a href="/review/mcalisters-deli-lima-rd/" class="read-more">Read the full rant →</a>
+      <!-- /HOME:hero -->
     </div>
 
     <div class="hero-sidebar">
+      <!-- HOME:verdict -->
       <div class="sidebar-section">
         <div class="sidebar-label">The Verdict</div>
         <div class="verdict-box">
-          <div class="verdict-title">"The best Mexican restaurant in Fort Wayne. Full stop."</div>
-          <p class="verdict-text">If you have been sleeping on Mercado because of the price point, stop doing that. Go once, eat well, and recalibrate your expectations for what Mexican food in Fort Wayne can actually be.</p>
+          <div class="verdict-title">"That is harder to find than it should be."</div>
           <div class="verdict-score">
             <div class="verdict-num">8</div>
             <div class="verdict-out">out of 10<br>Must Visit</div>
           </div>
         </div>
       </div>
+      <!-- /HOME:verdict -->
 
       <div class="sidebar-section">
         <div class="sidebar-label">Also This Week</div>
-        <div class="mini-review">
-          <div class="mini-score great">8</div>
+        <!-- HOME:also -->
+        <a class="home-link mini-review" href="/review/mos-tacos/">
+          <div class="mini-score good">8</div>
           <div class="mini-info">
-            <div class="mini-name">Old Gas House</div>
-            <div class="mini-tag">American · Fort Wayne · Never a Bad Night</div>
+            <div class="mini-name">Mo's Tacos</div>
+            <div class="mini-tag">Mexican · Goshen · Must Visit</div>
           </div>
-        </div>
-        <div class="mini-review">
-          <div class="mini-score great">8</div>
+        </a>
+        <a class="home-link mini-review" href="/review/la-margarita/">
+          <div class="mini-score good">8</div>
           <div class="mini-info">
-            <div class="mini-name">Black Canyon</div>
-            <div class="mini-tag">Steakhouse · Fort Wayne · They Know Medium Rare</div>
+            <div class="mini-name">La Margarita</div>
+            <div class="mini-tag">Mexican · Calhoun · Must Visit</div>
           </div>
-        </div>
-        <div class="mini-review">
-          <div class="mini-score bad">2</div>
+        </a>
+        <a class="home-link mini-review" href="/review/black-dog-pub/">
+          <div class="mini-score good">8</div>
           <div class="mini-info">
-            <div class="mini-name">Trolley Steaks</div>
-            <div class="mini-tag">Steakhouse · Fort Wayne · Dirty Glass. No Return.</div>
+            <div class="mini-name">Black Dog Pub</div>
+            <div class="mini-tag">Pub · Covington · Must Visit</div>
           </div>
-        </div>
-        <div class="mini-review">
-          <div class="mini-score ok">6</div>
+        </a>
+        <a class="home-link mini-review" href="/review/ihop-w-jefferson-blvd/">
+          <div class="mini-score good">8</div>
           <div class="mini-info">
-            <div class="mini-name">Hall's Drive In</div>
-            <div class="mini-tag">American · Fort Wayne · Dice Roll Every Time</div>
+            <div class="mini-name">IHOP</div>
+            <div class="mini-tag">Breakfast · Jefferson · Must Visit</div>
           </div>
-        </div>
+        </a>
+        <!-- /HOME:also -->
       </div>
 
       <div class="sidebar-section">
@@ -1589,65 +1599,69 @@
   <div class="section-rule" id="reviews"><h2>Recent Rantings</h2></div>
 
   <div class="reviews-grid">
-    <div class="review-card">
+    <!-- HOME:recent -->
+    <a class="home-link review-card" href="/review/crust-brewing-rosemont-il/">
       <div class="review-card-img">
-        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80" alt="Fine dining" />
-        <div class="card-score-badge great">8</div>
+        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80" alt="Pizza" loading="lazy" />
+        <div class="card-score-badge terrible">4</div>
       </div>
       <div class="review-card-body">
-        <div class="card-category">Italian · Fort Wayne</div>
-        <div class="card-title">Salvatori's Could Put Casa Grande Out of Business. We Said It.</div>
-        <p class="card-excerpt">Everything was delicious and cooked to perfection. The bread is made fresh, comes with the meal, and will ruin you for lesser bread. Bar area seating is the right call.</p>
+        <div class="card-category">Pizza · Rosemont</div>
+        <div class="card-title">Crust Brewing</div>
+        <p class="card-excerpt">Walking in I was hit with a wall of noise and chaos with no real theme — just a jumble of everything happening at once. Ordered the Philly Za pizza. Big mistake. A Philly cheesesteak pizza should…</p>
         <div class="card-footer">
-          <span class="card-verdict great">Must Visit</span>
-          <span>Apr 2022</span>
+          <span class="card-verdict terrible">Bad</span>
+          <span>Mar 2025</span>
         </div>
       </div>
-    </div>
+    </a>
 
-    <div class="review-card">
+    <a class="home-link review-card" href="/review/raising-canes-chicken-fingers/">
       <div class="review-card-img">
-        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80" alt="Pizza" />
+        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&q=80" alt="Restaurant dining room" loading="lazy" />
+        <div class="card-score-badge terrible">4</div>
+      </div>
+      <div class="review-card-body">
+        <div class="card-category">Fast Food · Coliseum</div>
+        <div class="card-title">Raising Cane's Chicken Fingers</div>
+        <p class="card-excerpt">Not sure what all the hype is for this place. It is chicken. That is it. I had it for the first time and it is not on my priority list to revisit. Is it good? Yes. Is it excellent? No. The menu is so…</p>
+        <div class="card-footer">
+          <span class="card-verdict terrible">Bad</span>
+          <span>Jan 2025</span>
+        </div>
+      </div>
+    </a>
+
+    <a class="home-link review-card" href="/review/claras-pizza-king/">
+      <div class="review-card-img">
+        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80" alt="Pizza" loading="lazy" />
         <div class="card-score-badge great">8</div>
       </div>
       <div class="review-card-body">
-        <div class="card-category">Pizza · Fort Wayne</div>
-        <div class="card-title">Clara's Pizza King: If You Grew Up Here and Haven't Been, I Feel Bad For You.</div>
-        <p class="card-excerpt">The crust is right. The sauce is right. The ratios are right. Clara's has never felt the need to reinvent itself for people who discovered pizza last year. Good.</p>
+        <div class="card-category">Pizza · North Wells</div>
+        <div class="card-title">Clara's Pizza King</div>
+        <p class="card-excerpt">My favorite pizza in Fort Wayne and it has been for as long as I can remember. Clara's knows what it is, has always known what it is, and has never felt the need to reinvent itself. The crust is…</p>
         <div class="card-footer">
           <span class="card-verdict great">Must Visit</span>
           <span>May 2024</span>
         </div>
       </div>
-    </div>
-
-    <div class="review-card">
-      <div class="review-card-img">
-        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&q=80" alt="Restaurant" />
-        <div class="card-score-badge bad">2</div>
-      </div>
-      <div class="review-card-body">
-        <div class="card-category">Steakhouse · Fort Wayne</div>
-        <div class="card-title">Trolley Steaks: Dirty Glass Before I Even Ordered. Last Visit.</div>
-        <p class="card-excerpt">The serving dishes were dirty. My Old Fashioned glass was dirty. Six people all ordered different things and all walked away disappointed. That is not bad luck.</p>
-        <div class="card-footer">
-          <span class="card-verdict bad">A Crime</span>
-          <span>Mar 2022</span>
-        </div>
-      </div>
-    </div>
+    </a>
+    <!-- /HOME:recent -->
   </div>
 
   <!-- Verdict Strip -->
   <div class="verdict-strip">
-    <div class="verdict-strip-inner">
+    <!-- HOME:strip -->
+    <a class="home-link verdict-strip-inner" href="/review/birrieria-la-cabana/">
       <div>
         <div class="verdict-strip-eyebrow">Tonight's Verdict</div>
-        <div class="verdict-strip-name">Trolley Steaks and Seafood</div>
-        <div class="verdict-strip-sub">Steakhouse · Fort Wayne, IN · A Crime</div>
+        <div class="verdict-strip-name">Birrieria La Cabaña</div>
+        <div class="verdict-strip-sub">Mexican · New Haven · Bad</div>
       </div>
-      <div class="verdict-strip-score">2</div>
-    </div>
+      <div class="verdict-strip-score terrible">4</div>
+    </a>
+    <!-- /HOME:strip -->
   </div>
 
   <!-- Reader Rants — Pre-loaded editorial reviews -->
@@ -1675,7 +1689,7 @@
 
   <div id="community-rants-container">
     <div class="community-rants-grid" id="static-reviews-grid"></div>
-    <div class="filter-empty" id="filter-empty">
+    <div class="filter-empty" id="filter-empty" hidden>
       <div class="filter-empty-headline">Nothing matches that combination.</div>
       <div class="filter-empty-sub">EVEN WE HAVE STANDARDS. TRY A DIFFERENT FILTER.</div>
     </div>
@@ -1901,9 +1915,9 @@
         </div>
         <div class="form-field" data-netlify-recaptcha="true"></div>
         <button type="submit" class="btn-submit" id="submit-btn">Submit My Rant →</button>
-        <div class="submit-error" id="submit-error">Something went wrong. Try again in a moment.</div>
+        <div class="submit-error" id="submit-error" hidden>Something went wrong. Try again in a moment.</div>
       </form>
-      <div class="submit-success" id="submit-success">
+      <div class="submit-success" id="submit-success" hidden>
         Rant received. We'll review it and if it makes the cut, Fort Wayne will know. Thanks for keeping it honest.
       </div>
     </div>

@@ -372,3 +372,195 @@ fs.rmSync(guideDir, { recursive: true, force: true });
 fs.mkdirSync(guideDir, { recursive: true });
 fs.writeFileSync(path.join(guideDir, 'index.html'), Buffer.from(guidePageHtml(staticReviews), 'utf8'));
 console.log('generate-reviews.js: wrote /guide/');
+
+// ---- homepage: fill the HOME:* sections of index.html from the data ----
+// The front page (featured rant, verdict box, "Also This Week", "Recent
+// Rantings", "Tonight's Verdict", headline ticker and stats) is written
+// straight into index.html's markup between <!-- HOME:name --> markers, so
+// it is current for every visitor, crawler and link preview without relying
+// on JavaScript. Each review appears in at most one section (the ticker is
+// a separate headline feed). Fails the build if a marker is missing.
+
+// Newest first: by "Mon YYYY" date, ties broken by position in the data
+// file (later in the array = added more recently).
+function dateKey(r) {
+  const iso = toIsoDate(r.date);
+  return iso ? Number(iso.slice(0, 4) + iso.slice(5, 7)) : 0;
+}
+const newest = staticReviews
+  .map((r, i) => ({ r, i }))
+  .sort((a, b) => dateKey(b.r) - dateKey(a.r) || b.i - a.i)
+  .map(x => x.r);
+
+// The site's convention for big score boxes is the top of the range ("7–8" -> "8").
+function topScore(score) {
+  const nums = (score || '').match(/\d+/g);
+  return nums ? nums[nums.length - 1] : '?';
+}
+// Score color class families used by the existing homepage CSS.
+function band(score) {
+  const n = Number(topScore(score));
+  if (n <= 4) return 'low';
+  if (n <= 6) return 'mid';
+  return 'high';
+}
+const CLS = {
+  rating: { low: 'terrible', mid: 'meh', high: 'great' }, // .rating-score, .card-score-badge, .card-verdict, .verdict-strip-score
+  mini: { low: 'bad', mid: 'ok', high: 'good' },          // .mini-score
+};
+function stars(score) {
+  const n = Math.max(0, Math.min(5, Math.round(Number(topScore(score)) / 2)));
+  return '★'.repeat(n) + '☆'.repeat(5 - n);
+}
+function sentences(text) {
+  return (text || '').split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+}
+function place(r) {
+  return r.area || r.neighborhood || 'Fort Wayne';
+}
+// Only generic stock photos exist, so match loosely by cuisine.
+const PHOTOS = {
+  Mexican: ['https://images.unsplash.com/photo-1565299585323-38d6b0865b47', 'Mexican food'],
+  Pizza: ['https://images.unsplash.com/photo-1513104890138-7c749659a591', 'Pizza'],
+  Italian: ['https://images.unsplash.com/photo-1414235077428-338989a2e8c0', 'Plated dinner'],
+  Steakhouse: ['https://images.unsplash.com/photo-1414235077428-338989a2e8c0', 'Plated dinner'],
+  Seafood: ['https://images.unsplash.com/photo-1414235077428-338989a2e8c0', 'Plated dinner'],
+};
+const DEFAULT_PHOTO = ['https://images.unsplash.com/photo-1517248135467-4c7edcad34c4', 'Restaurant dining room'];
+function photo(r, w) {
+  const [url, alt] = PHOTOS[r.cuisine] || DEFAULT_PHOTO;
+  return { src: `${url}?w=${w}&q=80`, alt };
+}
+const link = r => `/review/${encodeURIComponent(r.slug)}/`;
+
+function heroHtml(r) {
+  const img = photo(r, 900);
+  const s = sentences(r.body);
+  return `
+      <div class="story-label label-hot"><div class="label-dot"></div>This Week's Main Rant</div>
+      <div class="hero-image">
+        <img src="${img.src}" alt="${escHtml(img.alt)}" />
+      </div>
+      <div class="hero-image-caption">${escHtml(truncate(s[0] || '', 140))}</div>
+      <br>
+      <div class="rating-badge">
+        <div class="rating-score ${CLS.rating[band(r.score)]}">${escHtml(topScore(r.score))}</div>
+        <div>
+          <div class="rating-stars">${stars(r.score)}</div>
+          <div class="rating-label">Out of 10 · ${escHtml(r.cuisine)} · ${escHtml(place(r))}</div>
+        </div>
+      </div>
+      <h1 class="hero-headline">${escHtml(r.restaurant)}<br><em>${escHtml(r.tier)}.</em></h1>
+      <div class="hero-meta">
+        <span class="author">By ${escHtml(r.author)}</span>
+        <span class="sep">|</span>
+        <span>${escHtml(r.date)}</span>
+        <span class="sep">|</span>
+        <span>${escHtml(place(r))}, Fort Wayne</span>
+      </div>
+      <p class="hero-deck">${escHtml(truncate(r.body, 480))}</p>
+      <a href="${link(r)}" class="read-more">Read the full rant →</a>
+      `;
+}
+
+function verdictHtml(r) {
+  const s = sentences(r.body);
+  const quote = s.length ? s[s.length - 1] : r.tier;
+  return `
+      <div class="sidebar-section">
+        <div class="sidebar-label">The Verdict</div>
+        <div class="verdict-box">
+          <div class="verdict-title">"${escHtml(truncate(quote, 140))}"</div>
+          <div class="verdict-score">
+            <div class="verdict-num">${escHtml(topScore(r.score))}</div>
+            <div class="verdict-out">out of 10<br>${escHtml(r.tier)}</div>
+          </div>
+        </div>
+      </div>
+      `;
+}
+
+function miniHtml(r) {
+  return `
+        <a class="home-link mini-review" href="${link(r)}">
+          <div class="mini-score ${CLS.mini[band(r.score)]}">${escHtml(topScore(r.score))}</div>
+          <div class="mini-info">
+            <div class="mini-name">${escHtml(r.restaurant)}</div>
+            <div class="mini-tag">${escHtml(r.cuisine)} · ${escHtml(place(r))} · ${escHtml(r.tier)}</div>
+          </div>
+        </a>`;
+}
+
+function cardHtml(r) {
+  const img = photo(r, 600);
+  const c = CLS.rating[band(r.score)];
+  return `
+    <a class="home-link review-card" href="${link(r)}">
+      <div class="review-card-img">
+        <img src="${img.src}" alt="${escHtml(img.alt)}" loading="lazy" />
+        <div class="card-score-badge ${c}">${escHtml(topScore(r.score))}</div>
+      </div>
+      <div class="review-card-body">
+        <div class="card-category">${escHtml(r.cuisine)} · ${escHtml(place(r))}</div>
+        <div class="card-title">${escHtml(r.restaurant)}</div>
+        <p class="card-excerpt">${escHtml(truncate(r.body, 200))}</p>
+        <div class="card-footer">
+          <span class="card-verdict ${c}">${escHtml(r.tier)}</span>
+          <span>${escHtml(r.date)}</span>
+        </div>
+      </div>
+    </a>`;
+}
+
+function stripHtml(r) {
+  return `
+    <a class="home-link verdict-strip-inner" href="${link(r)}">
+      <div>
+        <div class="verdict-strip-eyebrow">Tonight's Verdict</div>
+        <div class="verdict-strip-name">${escHtml(r.restaurant)}</div>
+        <div class="verdict-strip-sub">${escHtml(r.cuisine)} · ${escHtml(place(r))} · ${escHtml(r.tier)}</div>
+      </div>
+      <div class="verdict-strip-score ${CLS.rating[band(r.score)]}">${escHtml(topScore(r.score))}</div>
+    </a>
+    `;
+}
+
+const TICKER_LABEL = { 'Must Visit': 'MUST VISIT', 'Meh': 'VERDICT', 'Bad': 'SKIP IT', 'A Crime': 'WARNING' };
+function tickerHtml(list) {
+  const items = list.map((r, i) => {
+    const label = i === 0 ? 'LATEST RANT' : (TICKER_LABEL[r.tier] || 'VERDICT');
+    const line = truncate(sentences(r.body)[0] || '', 90);
+    return `${label}: ${escHtml(r.restaurant)} — ${escHtml(line)}`;
+  });
+  const half = items.join(' &nbsp;★&nbsp; ') + ' &nbsp;★&nbsp; ';
+  // Content is doubled for the seamless -50% scroll loop; keep the original
+  // speed (~11 characters per second) however many items there are.
+  const seconds = Math.max(30, Math.round(half.replace(/&nbsp;|<[^>]+>/g, ' ').length / 11));
+  return { html: half + half, seconds };
+}
+
+function fillSection(html, name, content) {
+  const re = new RegExp(`(<!-- HOME:${name} -->)[\\s\\S]*?(<!-- /HOME:${name} -->)`);
+  if (!re.test(html)) throw new Error(`generate-reviews.js: marker HOME:${name} missing from index.html`);
+  return html.replace(re, (_, open, close) => open + content + close);
+}
+
+const [hero, ...rest] = newest;
+const also = rest.slice(0, 4);
+const recent = rest.slice(4, 7);
+const tonight = rest[7];
+const ticker = tickerHtml(newest.slice(0, 16));
+
+const indexPath = path.join(ROOT, 'index.html');
+let home = fs.readFileSync(indexPath).toString('utf8');
+home = fillSection(home, 'hero', heroHtml(hero));
+home = fillSection(home, 'verdict', verdictHtml(hero));
+home = fillSection(home, 'also', also.map(miniHtml).join('') + '\n        ');
+home = fillSection(home, 'recent', recent.map(cardHtml).join('\n') + '\n    ');
+home = fillSection(home, 'strip', stripHtml(tonight));
+home = fillSection(home, 'ticker', ticker.html);
+home = home.replace(/<div class="ticker-inner"[^>]*>/, `<div class="ticker-inner" style="animation-duration: ${ticker.seconds}s">`);
+home = fillSection(home, 'rated', String(staticReviews.length));
+home = fillSection(home, 'condemned', String(staticReviews.filter(r => r.tier === 'A Crime').length));
+fs.writeFileSync(indexPath, Buffer.from(home, 'utf8'));
+console.log(`generate-reviews.js: updated homepage (featured: ${hero.slug}; also: ${also.map(r => r.slug).join(', ')}; recent: ${recent.map(r => r.slug).join(', ')}; tonight: ${tonight.slug}; ticker: ${Math.min(16, newest.length)} items)`);
