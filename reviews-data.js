@@ -649,5 +649,17 @@ const staticReviews = [
     "cuisine": "Mexican",
     "neighborhood": "Waynedale",
     "area": "Winchester"
+  },
+  {
+    "slug": "mcalisters-deli-lima-rd",
+    "restaurant": "McAlister's Deli (Lima Rd)",
+    "score": "7–8",
+    "tier": "Must Visit",
+    "body": "Clean place, fast food out of the kitchen, and a bill that actually makes sense when you look at what lands in front of you. I had the Rachel and the French dip, and the thing that jumped out on both, the thing I keep coming back to, is the meat. They do not skimp. The Rachel is basically a turkey Reuben and it is stacked, not that sad deli-counter layer of three slices pretending to be a sandwich. Same story on the French dip. These are built like they want you to leave full. The food is genuinely good, the portions are fair, and for what you pay it is worth it. No complaints, no games, just a solid sandwich done right. That is harder to find than it should be.",
+    "author": "The Rant Desk",
+    "date": "Dec 2026",
+    "cuisine": "Deli",
+    "neighborhood": "North",
+    "area": "Lima Rd"
   }
 ];
