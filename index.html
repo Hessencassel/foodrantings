@@ -1785,7 +1785,7 @@
   <div class="submit-section" id="submit">
     <div>
       <h2>Got a Rant?<br><em>We Want It.</em></h2>
-      <p>Had a meal so bad you need to warn people? Found a hidden gem the city is sleeping on? Submit your rant and we'll review it for publication. Best submissions get featured.</p>
+      <p>Had a meal so bad you need to warn people? Found a hidden gem the city is sleeping on? Submit your rant and it goes up in Reader Rants once it clears our spam check. Best submissions get featured.</p>
       <div class="guidelines">
         <h3>What makes a good rant</h3>
         <div class="guideline-item">Be specific. "The food was bad" is not a rant. "The pasta tasted like it was cooked in dishwater and seasoned with regret" is a rant.</div>
@@ -1800,7 +1800,10 @@
         name="rant-submission"
         data-netlify="true"
         data-netlify-honeypot="bot-field"
-        onsubmit="handleRantSubmit(event)"
+        data-netlify-recaptcha="true"
+        method="POST"
+        action="/thanks/"
+        onsubmit="return handleRantSubmit(event)"
       >
         <input type="hidden" name="form-name" value="rant-submission" />
         <div style="display:none">
@@ -1896,6 +1899,7 @@
             <div style="font-family:'DM Mono',monospace; font-size:0.62rem; color:var(--mid); margin-top:2px; letter-spacing:0.08em; cursor:pointer; text-decoration:underline;" id="upload-add-more">+ Add more photos</div>
           </div>
         </div>
+        <div class="form-field" data-netlify-recaptcha="true"></div>
         <button type="submit" class="btn-submit" id="submit-btn">Submit My Rant →</button>
         <div class="submit-error" id="submit-error">Something went wrong. Try again in a moment.</div>
       </form>
@@ -1973,44 +1977,23 @@
       document.getElementById('rating-value').value = value;
     }
 
-    // ── Form submission via fetch (Netlify Forms) ────────────────
-    async function handleRantSubmit(e) {
-      e.preventDefault();
-      const form    = document.getElementById('rant-form');
-      const btn     = document.getElementById('submit-btn');
-      const errBox  = document.getElementById('submit-error');
-      const success = document.getElementById('submit-success');
+    // ── Rant form: plain HTML POST to Netlify Forms ──────────────
+    // Submitted as a normal form post (not fetch) so Netlify's built-in
+    // reCAPTCHA works; Netlify then shows /thanks/. This only checks
+    // the rating was picked; returning false cancels the submit.
+    function handleRantSubmit(e) {
+      const btn    = document.getElementById('submit-btn');
+      const errBox = document.getElementById('submit-error');
 
       if (!document.getElementById('rating-value').value) {
         errBox.textContent = 'Pick a rating before you submit.';
         errBox.style.display = 'block';
-        return;
+        return false;
       }
 
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
       errBox.style.display = 'none';
-
-      try {
-        const data = new FormData(form);
-        const res  = await fetch('/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams(data).toString(),
-        });
-
-        if (res.ok) {
-          form.style.display = 'none';
-          success.style.display = 'block';
-        } else {
-          throw new Error('Non-OK response');
-        }
-      } catch {
-        btn.disabled = false;
-        btn.textContent = 'Submit My Rant →';
-        errBox.textContent = 'Something went wrong. Try again in a moment.';
-        errBox.style.display = 'block';
-      }
+      btn.textContent = 'Sending...';
+      return true;
     }
 
     // ── Newsletter signup (shared by footer + inline placements) ──
@@ -2275,10 +2258,10 @@
     renderFilterChips();
     applyFilters();
     updateStatsTicker();
-    // Live reader submissions are DISABLED on the public page until spam
-    // protection is in place (Dec 2026 spam incident). Only curated reviews
-    // from reviews-data.js render. Do not re-enable without moderation.
-    // loadCommunityRants();
+    // Reader submissions: /api/reviews returns only rants that pass the
+    // spam filter in netlify/functions/get-reviews.js, and returns [] unless
+    // PUBLIC_RANTS_ENABLED=true is set in Netlify (the kill switch).
+    loadCommunityRants();
 
     // ── Search ───────────────────────────────────────────────────
     function openSearch() {
