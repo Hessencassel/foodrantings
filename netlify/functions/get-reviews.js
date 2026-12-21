@@ -7,6 +7,21 @@
 //   NETLIFY_SITE_ID       — found in Site Settings → General → Site ID
 
 exports.handler = async () => {
+  // KILL SWITCH (Dec 2026 spam incident): public feed of reader submissions
+  // is off. Returns an empty list so stale cached pages and direct hits to
+  // /api/reviews show nothing. Only re-enable once spam protection ships.
+  if (process.env.PUBLIC_RANTS_ENABLED !== 'true') {
+    return {
+      statusCode: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'no-store',
+      },
+      body: JSON.stringify([]),
+    };
+  }
+
   const { NETLIFY_ACCESS_TOKEN, NETLIFY_SITE_ID } = process.env;
 
   if (!NETLIFY_ACCESS_TOKEN || !NETLIFY_SITE_ID) {

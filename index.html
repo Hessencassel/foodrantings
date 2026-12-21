@@ -2275,7 +2275,10 @@
     renderFilterChips();
     applyFilters();
     updateStatsTicker();
-    loadCommunityRants();
+    // Live reader submissions are DISABLED on the public page until spam
+    // protection is in place (Dec 2026 spam incident). Only curated reviews
+    // from reviews-data.js render. Do not re-enable without moderation.
+    // loadCommunityRants();
 
     // ── Search ───────────────────────────────────────────────────
     function openSearch() {
