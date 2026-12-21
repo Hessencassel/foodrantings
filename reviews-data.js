@@ -661,5 +661,17 @@ const staticReviews = [
     "cuisine": "Deli",
     "neighborhood": "North",
     "area": "Lima Rd"
+  },
+  {
+    "slug": "popeyes-lima-rd",
+    "restaurant": "Popeyes (Lima Rd)",
+    "score": "3–4",
+    "tier": "Bad",
+    "body": "I ordered through the app, which means they knew I was coming and knew exactly when. That is the whole point of ordering ahead. So explain to me why the food was room temperature, like it had been cooked 45 minutes earlier and left to die under a heat lamp that gave up. Two spicy chicken sandwiches and a regular order of three strips. Here is the kicker: the strips, the throwaway side order, were golden brown and the best thing in the bag. The sandwiches were the disaster. Dark, hard to bite into, drowning in breading, and the chicken underneath was thin to the point of vanishing in spots. When your afterthought outcooks your headliner, and you had a heads-up the order was coming, something is broken back there. Pathetic is the word I used in the car, and I am standing by it. The strips are the only reason this isn't A Crime.",
+    "author": "The Rant Desk",
+    "date": "Dec 2026",
+    "cuisine": "Fast Food",
+    "neighborhood": "North",
+    "area": "Lima Rd"
   }
 ];
