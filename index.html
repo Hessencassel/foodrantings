@@ -1173,6 +1173,12 @@
       .footer-top { flex-direction: column; gap: 24px; }
       .nav-date { display: none; }
     }
+    @media (max-width: 600px) {
+      .nav-bottom { flex-wrap: wrap; gap: 10px; }
+      .nav-links { flex-wrap: wrap; gap: 8px 16px; }
+      .nav-links a { white-space: nowrap; }
+      .nav-search { width: 100%; justify-content: center; }
+    }
 
     /* ===== FILTER BUTTONS ===== */
     .rant-filter {
